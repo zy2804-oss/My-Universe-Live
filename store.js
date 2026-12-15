@@ -88,12 +88,6 @@ function extract(text) {
 const COUNT = ['no','one','two','three','four','five','six','seven','eight','nine','ten'], word = n => COUNT[n] || String(n), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 const Find = {
-  threads() {
-    const S = Store.s, made = new Set(S.kept.map(k => k.star)), free = ids => ids.filter(id => !made.has(id));
-    const mine = THREADS.map(t => { const ids = free(Store.ids().filter(id => t.test(Store.work(id),S.stars[id]))); return {...t,ids,ready:ids.length >= 3,line:cap(t.say(word(ids.length)))}; });
-    const l = [...Mind.circles(),...mine,...Mind.echoes()].map(t => ({...t,ids:free(t.ids)})).filter(t => t.ids.length > 1 && !S.letgo.includes(t.id) && !S.kept.some(k => k.id === t.id)), seen = new Set();
-    return l.filter(t => { const k = [...t.ids].sort().join(); return !seen.has(k) && seen.add(k); }).sort((a,b) => b.ready-a.ready || !!b.person-!!a.person || b.ids.length-a.ids.length).slice(0,7);
-  },
   ways:from => Mind.ways(from),
   how(via) { const n = new Map(); via.forEach(id => { const k = Store.work(id).kind.toLowerCase(); n.set(k,(n.get(k) || 0)+1); }); const l = [...n].map(([k,c]) => c > 1 ? word(c) + ' ' + (k === 'person' ? 'people' : k + 's') : (/^[aeiou]/.test(k) ? 'an ' : 'a ') + k); return l.length ? 'through ' + (l.length > 1 ? l.slice(0,-1).join(', ') + ' and ' : '') + l[l.length-1] : ''; },
   trail(id,from) { if (!Store.work(from)) return ''; const E = [...FACTS,...MEETS,...Store.s.links]; let ring = [[from]], seen = new Set([from]); while (ring.length) { const n = []; for (const p of ring) for (const [a,b] of E) { const at = p[p.length-1], to = a === at ? b : b === at ? a : null; if (!to || seen.has(to) || !Store.work(to)) continue; seen.add(to); if (to === id) return ['From ' + Store.work(from).title,Find.how(p.slice(1))].filter(Boolean).join(', '); n.push([...p,to]); } ring = n; } return 'From ' + Store.work(from).title; },

@@ -4,6 +4,15 @@ Newest first. Each entry says what changed and why.
 
 ## Version 2, 15 December 2026
 
+### Collections, defined
+
+- **A Collection is now a Theme that the system finds**, and the rules are written down in the README. It used to be any thread shared by three stars.
+- It needs **five different stars**, up from three. Nothing is shown before that, so it stays a surprise. The "Forming" rows are gone.
+- **No collection is named after a person** or a work. They have stars of their own. When three works lead to the same person, the site still asks "Who is it?", and the answer opens that person's star.
+- Every star in a collection shows why it is there. The collection can be renamed, and stars removed or added, before it is confirmed.
+- Confirming it makes a Theme star and links it to every work inside.
+- New examples in the demo: Happiness (six stars) and On the Dance Floor (five). The 1990s has four, so one more work from those years brings it out.
+
 ### The home page, redrawn
 
 The last home page looked like a property map: white pins with labels, routes over a globe, two large totals, and a bar of controls.

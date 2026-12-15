@@ -113,12 +113,3 @@ const SEED = {
   later:['nwbook','calif']
 };
 
-/* threads: something several stars share. Three make one ready, two are still forming. */
-const THREADS = [
-  {id:'1994-to-1995',title:'1994 to 1995',test:(w) => w.year === '1994' || w.year === '1995',say:(n) => n + ' things you saved were made within two years of each other.'},
-  {id:'dreaming',title:'Dreaming',test:(w,s) => /\bdream|梦|夢/i.test(s.note),say:(n) => 'You wrote about dreaming in ' + n + ' notes.'},
-  {id:'golden-light',title:'Golden light',test:(w,s) => /golden|sunset|sunlight/i.test(s.note),say:(n) => 'The same light falls in ' + n + ' of your notes.'},
-  {id:'beijing-thread',title:'Beijing, again',test:(w,s) => /beijing|北京/i.test(w.title + ' ' + s.note),say:(n) => 'Beijing comes back in ' + n + ' places.'},
-  {id:'rain',title:'Rain',test:(w,s) => /\brain|雨/i.test(s.note),say:(n) => 'It is raining in ' + n + ' of your notes.'},
-  {id:'on-the-way-home',title:'On the way home',test:(w,s) => /\b(home|walk|walked|walking|wander\w*)\b|回家|散步/i.test(s.note),say:(n) => 'You were walking somewhere in ' + n + ' notes.'}
-];
