@@ -8,7 +8,7 @@ Newest first. Each entry says what changed and why.
 
 The last home page looked like a property map: white pins with labels, routes over a globe, two large totals, and a bar of controls.
 
-- **The lines answer the pointer again.** The first version had curves that bent away from the cursor; they were lost in the rebuild. They are back, and now swing like strings. Touching one shows why the two works are linked, so the legend is gone.
+- **The lines answer the pointer again.** The first version had curves that bent away from the cursor; they were lost in the rebuild. They are back, and now give way slightly, like strings. Touching one shows why the two works are linked, so the legend is gone.
 - **Pins became nebulae.** Each star has its own shape, takes its colour from its cover, and grows as more is written about it.
 - **A memory looks different from a fact.** A fact is one thin line. A memory is several threads with a light moving along them.
 - The dust now gathers round the stars and along the links, instead of filling a globe. Lines pass through the sphere instead of over its surface.
