@@ -49,8 +49,11 @@ const Move = (() => {
   /* the menu: letters settle into place, as on the first site */
   const letters = 'ABCDEFGHJKLMNPQRSTVWXYZ23456789';
   document.querySelectorAll('[data-scramble]').forEach(label => {
-    const text = label.textContent, chars = [...text]; label.innerHTML = '<i></i><b></b>'; label.firstChild.textContent = text; label.lastChild.textContent = text; label.setAttribute('aria-hidden','true'); const link = label.closest('a'); link.setAttribute('aria-label',text.toLowerCase()); let raf;
-    const run = link.scramble = () => { if (still.matches) return; cancelAnimationFrame(raf); const s = performance.now(); let was = -99; const go = now => { const e = now-s; if (e >= 460) { label.lastChild.textContent = text; return; } if (e-was >= 38) { const done = Math.floor(e/460*chars.length); label.lastChild.textContent = chars.map((ch,i) => i < done || ch === ' ' ? ch : letters[Math.floor(Math.random()*letters.length)]).join(''); was = e; } raf = requestAnimationFrame(go); }; go(s); };
+    let text = label.textContent, raf; const link = label.closest('a'), any = ch => { const c = letters[Math.floor(Math.random()*letters.length)]; return ch === ch.toLowerCase() ? c.toLowerCase() : c; }; label.innerHTML = '<i></i><b></b>'; label.setAttribute('aria-hidden','true');
+    const set = t => { text = t; link.dataset.says = t; label.firstChild.textContent = label.lastChild.textContent = t; link.setAttribute('aria-label',t === t.toUpperCase() ? t.toLowerCase() : t); }; set(text);
+    const run = link.scramble = () => { cancelAnimationFrame(raf); if (still.matches) return; const s = performance.now(), chars = [...text]; let was = -99; const go = now => { const e = now-s; if (e >= 460) { label.lastChild.textContent = text; return; } if (e-was >= 38) { const done = Math.floor(e/460*chars.length); label.lastChild.textContent = chars.map((ch,i) => i < done || ch === ' ' ? ch : any(ch)).join(''); was = e; } raf = requestAnimationFrame(go); }; go(s); };
+    /* the same place can say something else: the new words settle in the same way */
+    link.write = t => { if (t === text) return; cancelAnimationFrame(raf); set(t); run(); };
     link.addEventListener('pointerenter',e => e.pointerType !== 'touch' && run()); link.addEventListener('click',run); link.addEventListener('focus',() => link.matches(':focus-visible') && run());
   });
   /* something was kept: its cover goes up into the menu item that now holds it */

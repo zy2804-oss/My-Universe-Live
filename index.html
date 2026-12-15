@@ -12,7 +12,7 @@
 <body>
 <div id="sky" aria-hidden="true"><img data-bg="home" src="artwork/sky/home.jpg" alt=""><img data-bg="detail" src="artwork/sky/detail.jpg" alt=""><img data-bg="coll" src="artwork/sky/coll.jpg" alt=""><img data-bg="arch" src="artwork/sky/arch.jpg" alt=""><img data-bg="dj" src="artwork/sky/dj.jpg" alt=""></div>
 <canvas id="map" role="img" aria-label="My stars on a sphere. Drag to turn it, choose a star to bring it forward."></canvas>
-<button id="cat" aria-label="Ask the cat for a song" data-at="off" tabindex="-1"><canvas aria-hidden="true"></canvas></button>
+<button id="cat" aria-label="Ask the cat for a song" data-at="off" tabindex="-1"><canvas aria-hidden="true"></canvas><span aria-hidden="true">Back to a new mood</span></button>
 <main id="pages"></main>
 <header id="top">
   <a class="brand" href="#home">my universe</a>
@@ -22,7 +22,7 @@
     <a href="#archive" data-nav="archive"><span data-scramble>ARCHIVE</span><small id="total"></small></a>
     <a href="#dj" data-nav="dj"><span data-scramble>PERSONAL DJ</span></a>
   </nav>
-  <span class="act"><a id="act" href="#add">Add a star</a></span>
+  <span class="act"><a id="act" href="#add"><span data-scramble>Add New Star</span></a></span>
 </header>
 <div id="fly" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>

@@ -11,7 +11,7 @@ const Cat = (() => {
     x.globalCompositeOperation = 'lighter'; for (const d of dust) { const t = d.age/d.life; if (t < 0 || t > 1) continue; const [dx,dy] = bend(d.y); x.globalAlpha = Math.sin(Math.PI*Math.min(1,t*1.05))*(.25+.6*now.dust)*(1-t*.5); x.fillStyle = d.tone < .45 ? '#8fe3d3' : d.tone < .8 ? '#bcd3df' : '#f3fbf8'; x.fillRect(L+d.x+dx+d.drift*t+Math.sin(d.seed+t*5)*14*t,TP+d.y+dy-d.rise*d.life*t*.62,d.size,d.size); } return true;
   }
   Sky.hooks.push(dt => { if (el.dataset.at === 'off' && (shown -= dt) < 0) return; if ((wait += dt) < .03) return; const s = wait; wait = 0; const m = moods[mood], k = 1-Math.exp(-s*3); for (const q in now) now[q] += (m[q]-now[q])*k; if (!Sky.still.matches) { phase += s*now.beat; for (const d of dust) { d.age += s; if (d.age > d.life) spawn(d,0); } } draw(); });
-  return {at(p) { if (p !== 'off') shown = .7; el.dataset.at = p; el.tabIndex = p === 'off' ? -1 : 0; },mood(m) { mood = m; },el,
+  return {at(p) { if (p !== 'off') shown = .7; el.dataset.at = p; el.tabIndex = p === 'off' ? -1 : 0; el.setAttribute('aria-label',p === 'small' ? 'Back to a new mood' : 'Ask the cat for a song'); },mood(m) { mood = m; },el,
     /* where the records are, for covers that come off the table */
     table() { const b = el.getBoundingClientRect(); return {x:b.left+b.width*.5,y:b.top+b.height*.82,w:b.width*.07,h:b.width*.07}; }};
 })();
