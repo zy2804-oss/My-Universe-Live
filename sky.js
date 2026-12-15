@@ -16,7 +16,7 @@ const Sky = (() => {
   };
   const cam = {yaw:2.72,pitch:.2,cx:.5,cy:.5,r:200,a:0,zoom:1,hold:0}, S = {place:'home',focus:null,lock:false,cat:null,peek:null,hover:null,hot:null,threads:null,paused:false,zoom:1,cover:null,hide:null,lit:.2,scroll:0};
   let from = null, t = 1, dur = 1200, dive = 0, goal = null, spin = 0, calm = 0, wake = 0, time = 0, intro = 0, introDone = false, drag = null, thin = 1, cost = 6, lab = 0, mix = 0, catMix = 0, glow = .2, draw1 = 0;
-  const say = {l:null,o:0,to:0}; let beat = .016;
+  const say = {l:null,o:0,to:0}; let owners = [], nearStar = null, nearLine = null; let beat = .016;
   const mouse = {x:-999,y:-999,tx:-999,ty:-999,on:false,n:0};
   let nodes = new Map(), links = [], ghosts = [], draft = null, seen = [], paths = [], hooks = [], tag = null, tagFor = null, tagSpot = 0, tagSet = false, tagBox = null;
   const labels = new Map(), grow = {}, pics = {};
@@ -41,7 +41,7 @@ const Sky = (() => {
   function gather() {
     const ns = [...nodes.values()].filter(n => !n.gone), ls = links.filter(l => !l.gone), deg = degree(), bag = [];
     ns.forEach(n => bag.push([1+.5*Math.min(4,deg[n.id] || 0)+2.4*n.lit,n])); ls.forEach(l => { const a = nodes.get(l.a), b = nodes.get(l.b), far = Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2]); bag.push([(l.k === 'mine' ? 5.2 : l.k === 'guess' ? 1.6 : 2.6)*(.35+far),a,b,l.k]); });
-    const sum = bag.reduce((t,b) => t+b[0],0), ids = ns.map(n => n.id); inks = ['#bcd3df','#f6e7d2',...ids.map(id => `rgb(${tint(id)})`)]; let k = 0, acc = bag.length ? bag[0][0]/sum : 1; const M = N-FAR;
+    const sum = bag.reduce((t,b) => t+b[0],0), ids = owners = ns.map(n => n.id); inks = ['#bcd3df','#f6e7d2',...ids.map(id => `rgb(${tint(id)})`)]; let k = 0, acc = bag.length ? bag[0][0]/sum : 1; const M = N-FAR;
     for (let i = 0; i < N; i++) {
       const m = i-FAR; if (m < 0 || !bag.length) { gx[i] = far[0][i]; gy[i] = far[1][i]; gz[i] = far[2][i]; dc[i] = dr[i] < .2 ? 1 : 0; da[i] = db[i]*.55; continue; }
       while ((m+.5)/M > acc && k < bag.length-1) acc += bag[++k][0]/sum;
@@ -136,11 +136,11 @@ const Sky = (() => {
     const f = S.focus, fn = f && nodes.get(f); if (fn && cam.hold > .001) { const p = P(fn.x,fn.y,fn.z); ox = (cx-p[0])*cam.hold; oy = (cy-p[1])*cam.hold; }
     /* dust */
     c.globalCompositeOperation = 'lighter'; const dim = (1-.45*mix)*ramp(intro,0,.6), inn = 1-ramp(intro,0,1), zs = .8, zk = .75*Math.min(1.6,cam.zoom), near2 = 130*130, mn = mouse.n > .01;
-    const ease = still.matches ? 1 : 1-Math.exp(-beat*1.5), keep = 1/thin; let was = -1;
+    const mine = nearStar ? 2+owners.indexOf(nearStar) : -1, ease = still.matches ? 1 : 1-Math.exp(-beat*1.5), keep = 1/thin; let was = -1;
     for (let j = 0; j < N; j++) { const i = order[j]; if (dr[i] > keep) continue; dx[i] += (gx[i]-dx[i])*ease; dy[i] += (gy[i]-dy[i])*ease; dz[i] += (gz[i]-dz[i])*ease;
         const e = inn ? 1+inn*(.25+1.1*dr[i]) : 1, x = dx[i]*e, y = dy[i]*e, z = dz[i]*e, X = x*co+z*sy, Z = z*co-x*sy, Y = y*cp-Z*sp, d = y*sp+Z*cp, s = 3.1/(3.1+d), n = d > 1 ? 0 : d < -1 ? 1 : (1-d)/2;
         let px = cx+X*R*s+ox, py = cy+Y*R*s+oy, o = da[i]*(.16+.84*n*n)*dim; if (px < 0 || py < 0 || px > W || py > H) continue;
-        if (mn) { const mx = px-mouse.x, my = py-mouse.y, m2 = mx*mx+my*my; if (m2 < near2) { const m = Math.sqrt(m2)+.01, q = 1-m/130, w = mouse.n*q*q*(3-2*q); px += mx/m*8*w; py += my/m*8*w; o += .28*w; } }
+        if (mn && dc[i] === mine) { const mx = px-mouse.x, my = py-mouse.y, m2 = mx*mx+my*my; if (m2 < near2) { const m = Math.sqrt(m2)+.01, q = 1-m/130, w = mouse.n*q*q*(3-2*q); px += mx/m*3*w; py += my/m*3*w; o += .16*w; } }
         if (dc[i] !== was) c.fillStyle = inks[was = dc[i]] || inks[0]; c.globalAlpha = o > 1 ? 1 : o; const w = zs+zk*n*(.6+.5*db[i]*.6); c.fillRect(px,py,w,w);
     }
     /* stars, before lines, so that lines know how near they are */
@@ -148,12 +148,13 @@ const Sky = (() => {
     /* on a star page, whatever is linked steps out from behind the cover */
     const put = n => { const p = P(n.x,n.y,n.z); if (!S.cover || !S.lock || S.placed || !kin || !kin.has(n.id) || cam.hold < .01) return p; const [w,h,u] = S.cover, X = p[0]-cx || .1, Y = p[1]-cy || .1, k = Math.min((w/2+(narrow() ? 30 : 52))/Math.abs(X),(h/2+(narrow() ? 28 : (Y > 0 ? Math.max(40,u) : 0)+40))/Math.abs(Y)); if (k > 1) { p[0] += X*(k-1)*cam.hold; p[1] += Y*(k-1)*cam.hold; } return p; };
     seen = [...nodes.values()].map(n => { const p = put(n), ap = Math.max(0,n.app); let o = .22+.78*Math.pow(p[4],1.3); const base = o; if (f) o = n.id === f || kin.has(n.id) ? 1 : base*(1-.7*mix); if (hot) o = hot.has(n.id) ? 1 : base*(1-.72*mix); if (S.cat) o = n.cat === S.cat ? .45+.55*p[4] : base*.22; return {id:n.id,name:n.name,cat:n.cat,lit:n.lit,cloud:n.cloud,tint:tint(n.id),ap,X:p[0],Y:p[1],D:p[2],s:p[3],n:p[4],o:o*Math.min(1,ap*1.6)}; });
+    nearStar = null; if (mouse.n > .01) { let d = 110; for (const s of seen) { const q = Math.hypot(s.X-mouse.x,s.Y-mouse.y); if (q < d && s.n > .3) { d = q; nearStar = s.id; } } }
     const M = new Map(seen.map(s => [s.id,s])); paths = [];
     /* a line is a curve through the inside of the sphere, not a route over its surface */
     const arc = (A,B) => { const len = Math.hypot(A.x-B.x,A.y-B.y,A.z-B.z), k = 1.16-.2*len, M3 = [(A.x+B.x)/2*k,(A.y+B.y)/2*k,(A.z+B.z)/2*k], a = put(A), b = put(B), m = P(...M3); return curve(a,[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2,m[2]],b); };
     const curve = (a,m,b,o = 0) => { const X = b[0]-a[0], Y = b[1]-a[1], L = Math.hypot(X,Y) || 1, mx = m[0]-Y/L*o, my = m[1]+X/L*o, pts = []; for (let i = 0; i <= 26; i++) { const u = i/26, v = 1-u; pts.push([v*v*a[0]+2*v*u*mx+u*u*b[0],v*v*a[1]+2*v*u*my+u*u*b[1],v*a[2]+u*b[2]]); } pts.ends = [a,m,b,L]; return pts; };
     /* the pointer parts the lines like strings: they give way, light up, and swing back */
-    const pluck = (l,pts) => { const [a,m,b,L] = pts.ends; let near = 1e9, q = pts[13], at = 13; if (mn) pts.forEach((p,i) => { const d = Math.hypot(p[0]-mouse.x,p[1]-mouse.y); if (d < near) { near = d; q = p; at = i; } }); const w = Math.max(0,1-near/90), force = mouse.n*w*w*(3-2*w), side = ((mouse.x-q[0])*(b[1]-a[1])*-1+(mouse.y-q[1])*(b[0]-a[0]))/L, want = still.matches ? 0 : -force*Math.min(14,L*.09)*Math.tanh(side/18);
+    const pluck = (l,pts) => { const [a,m,b,L] = pts.ends; let near = 1e9, q = pts[13], at = 13; if (mn) pts.forEach((p,i) => { const d = Math.hypot(p[0]-mouse.x,p[1]-mouse.y); if (d < near) { near = d; q = p; at = i; } }); l.far = near; const w = l === nearLine ? Math.max(0,1-near/90) : 0, force = mouse.n*w*w*(3-2*w), side = ((mouse.x-q[0])*(b[1]-a[1])*-1+(mouse.y-q[1])*(b[0]-a[0]))/L, want = still.matches ? 0 : -force*Math.min(14,L*.09)*Math.tanh(side/18);
       l.off = l.off || 0; l.vel = ((l.vel || 0)+(want-l.off)*190*beat)*Math.exp(-16*beat); l.off += l.vel*beat; l.near = (l.near || 0)+(force-(l.near || 0))*Math.min(1,beat*9); l.at = at; return Math.abs(l.off) > .2 ? curve(a,m,b,l.off) : pts; };
     const trace = (pts,g) => { const n = (pts.length-1)*g, e = Math.floor(n); c.beginPath(); for (let i = 0; i <= e; i++) i ? c.lineTo(pts[i][0],pts[i][1]) : c.moveTo(pts[i][0],pts[i][1]); if (e < pts.length-1) { const w = n-e, a = pts[e], b = pts[e+1]; c.lineTo(a[0]+(b[0]-a[0])*w,a[1]+(b[1]-a[1])*w); } c.stroke(); };
     c.lineCap = 'round'; const through = new Set(S.place === 'explore' ? ghosts.filter(g => !g.gone).flatMap(g => g.via.map(v => v.id)) : []); S.through = through;
@@ -162,10 +163,10 @@ const Sky = (() => {
       const n = (M.get(l.a).n+M.get(l.b).n)/2; let o = (.14+.62*n*n)*(f ? (on ? 1+.5*mix : 1-.75*mix) : 1); if (S.cat) o *= M.get(l.a).cat === S.cat || M.get(l.b).cat === S.cat ? 1 : .3; if (hot) o *= hot.has(l.a) && hot.has(l.b) ? 1.2 : 1-.7*mix; if (S.hover && !f && (l.a === S.hover || l.b === S.hover)) o = Math.max(o,.75);
       const [a,m,b,L] = pts.ends, ta = M.get(flip ? l.b : l.a).tint, tb = M.get(flip ? l.a : l.b).tint, z = l.near || 0, ink = c.createLinearGradient(a[0],a[1],b[0],b[1]); ink.addColorStop(0,`rgba(${ta},.95)`); ink.addColorStop(.5,'rgba(226,236,236,'+(.42+.5*z)+')'); ink.addColorStop(1,`rgba(${tb},.95)`); c.strokeStyle = ink;
       if (l.k === 'guess') { c.setLineDash([.1,7]); c.lineWidth = 1.5+z; c.globalAlpha = Math.min(1,o*.7+z*.5); trace(pts,g); c.setLineDash([]); }
-      else if (l.k === 'mine') { /* a memory is spun from several threads */ const fan = Math.min(9,L*.03)*(1+.2*z); for (const [e,q] of [[-1,.34],[-.35,.6],[.4,.85],[1,.4]]) { c.lineWidth = .7+.5*z; c.globalAlpha = Math.min(1,(o*.9+z*.45)*q); trace(curve(a,m,b,(l.off || 0)+e*fan*2),g); } }
-      else { c.lineWidth = .8+.8*z; c.globalAlpha = Math.min(1,o*.62+z*.5); trace(pts,g); }
+      else { const own = l.k === 'mine'; c.lineWidth = (own ? 1.3 : .8)+.6*z; c.globalAlpha = Math.min(1,o*(own ? .95 : .62)+z*.45); trace(pts,g); }
       if (l.k === 'mine' && g === 1 && !still.matches) { const u = (time*.07+(l.a.length*.37+l.b.length*.21))%1, p = pts[Math.floor(u*26)], p2 = pts[Math.min(26,Math.floor(u*26)+1)], e = u*26%1, x = p[0]+(p2[0]-p[0])*e, y = p[1]+(p2[1]-p[1])*e; c.globalAlpha = Math.min(1,o*1.3)*Math.sin(Math.PI*u); c.fillStyle = '#fff'; c.beginPath(); c.arc(x,y,1.25,0,7); c.fill(); }
     }
+    nearLine = null; if (mn) for (const l of links) if (!l.gone && l.far < (nearLine ? nearLine.far : 90)) nearLine = l;
     /* a thread: one bright line through everything that shares it */
     if (S.threads) { const ns = S.threads.map(id => nodes.get(id)).filter(Boolean), n = ns.length-1; c.setLineDash([]); for (let i = 0; i < n; i++) { const g = ramp(draw1,i/n,(i+1)/n), pts = arc(ns[i],ns[i+1]); if (g <= 0) continue; c.strokeStyle = '#8fe3d3'; for (const [w,q] of [[18,.07],[7,.16],[1.6,1]]) { c.lineWidth = w; c.globalAlpha = q; trace(pts,g); } } }
     /* suggestions, outside the sphere */
@@ -178,10 +179,10 @@ const Sky = (() => {
       g.knots.forEach(v => { const q = pts[v.at], k = Math.max(0,Math.min(1,(ap-v.at/(pts.length-1))*5)); c.globalAlpha = k*o; c.fillStyle = '#cfdedb'; c.beginPath(); c.arc(q[0],q[1],2.6,0,7); c.fill(); }); }
     for (const s of [...seen].sort((a,b) => b.D-a.D)) {
       const me = s.id === f, hov = s.id === S.hover, pop = s.ap < 1 ? 1+1.6*Math.sin(Math.PI*s.ap)*(1-s.ap*.4) : 1, r = (2.1+.55*Math.min(3,DEG[s.id] || 0)+.9*s.lit)*s.s*(hov ? 1.35 : 1)*pop*Math.min(1,s.ap*2), w = r*(me ? 9 : 6.2+1.6*s.lit); if (r <= .01) continue;
-      const deg = Math.min(4,DEG[s.id] || 0), spread = s.spread = (17+3*deg+17*s.lit)*s.s*(hov || me ? 1.22 : 1)*pop*Math.min(1,s.ap*2)*(narrow() ? .8 : 1)*Math.min(1.5,Math.sqrt(R/330)), near = mouse.n*Math.max(0,1-Math.hypot(s.X-mouse.x,s.Y-mouse.y)/170);
+      const deg = Math.min(4,DEG[s.id] || 0), spread = s.spread = (17+3*deg+17*s.lit)*s.s*(hov || me ? 1.22 : 1)*pop*Math.min(1,s.ap*2)*(narrow() ? .8 : 1)*Math.min(1.5,Math.sqrt(R/330)), near = s.id === nearStar ? mouse.n*Math.max(0,1-Math.hypot(s.X-mouse.x,s.Y-mouse.y)/110) : 0;
       const h = c.createRadialGradient(s.X,s.Y,0,s.X,s.Y,spread*2.5); h.addColorStop(0,`rgba(${s.tint},${.34+.2*s.lit})`); h.addColorStop(.25,`rgba(${s.tint},.13)`); h.addColorStop(.55,`rgba(${s.tint},.035)`); h.addColorStop(1,`rgba(${s.tint},0)`); c.globalAlpha = s.o*(hov ? 1 : .8); c.fillStyle = h; c.fillRect(s.X-spread*2.5,s.Y-spread*2.5,spread*5,spread*5);
-      const q = s.cloud, G = q.p, many = Math.min(190,Math.round((70+26*deg+60*s.lit)*(thin > 2 ? .6 : 1))), ct = Math.cos(q.tilt), st = Math.sin(q.tilt), turnBy = time*q.spin*(1+2*near), open = 1+.12*near, side = s.X < 0 || s.X > W || s.Y < 0 || s.Y > H; if (!side) { c.fillStyle = `rgb(${s.tint})`; let white = false;
-        for (let i = 0; i < many; i++) { const a = G[i*5]+turnBy*(1.5-G[i*5+1]), d = G[i*5+1]*spread*open, x0 = Math.cos(a)*d, y0 = Math.sin(a)*d*q.flat, z = G[i*5+2]*Math.min(1.5,.62+.5*s.s*s.n), pale = G[i*5+4] > .8; if (pale !== white) { c.fillStyle = pale ? '#f4f7f4' : `rgb(${s.tint})`; white = pale; } c.globalAlpha = Math.min(1,s.o*(.72+.4*near+.3*s.lit)*(.62+.38*Math.sin(G[i*5+3]+time*.9))*(1.15-.55*G[i*5+1])); c.fillRect(s.X+x0*ct-y0*st,s.Y+x0*st+y0*ct,z,z); } }
+      const q = s.cloud, G = q.p, many = Math.min(190,Math.round((70+26*deg+60*s.lit)*(thin > 2 ? .6 : 1))), ct = Math.cos(q.tilt), st = Math.sin(q.tilt), turnBy = time*q.spin*(1+.4*near), open = 1+.05*near, side = s.X < 0 || s.X > W || s.Y < 0 || s.Y > H; if (!side) { c.fillStyle = `rgb(${s.tint})`; let white = false;
+        for (let i = 0; i < many; i++) { const a = G[i*5]+turnBy*(1.5-G[i*5+1]), d = G[i*5+1]*spread*open, x0 = Math.cos(a)*d, y0 = Math.sin(a)*d*q.flat, z = G[i*5+2]*Math.min(1.5,.62+.5*s.s*s.n), pale = G[i*5+4] > .8; if (pale !== white) { c.fillStyle = pale ? '#f4f7f4' : `rgb(${s.tint})`; white = pale; } c.globalAlpha = Math.min(1,s.o*(.72+.25*near+.3*s.lit)*(.62+.38*Math.sin(G[i*5+3]+time*.9))*(1.15-.55*G[i*5+1])); c.fillRect(s.X+x0*ct-y0*st,s.Y+x0*st+y0*ct,z,z); } }
       c.fillStyle = '#fbfdfd'; c.globalAlpha = s.o*.95; c.beginPath(); c.arc(s.X,s.Y,r*(me ? .8 : .5),0,7); c.fill();
       if (introDone && s.ap > 0 && s.ap < 1) { c.strokeStyle = '#8fe3d3'; c.lineWidth = 1.2; c.globalAlpha = .7*(1-s.ap)*(1-s.ap); c.beginPath(); c.arc(s.X,s.Y,8+74*(1-Math.pow(1-s.ap,3)),0,7); c.stroke(); }
       if (me && spark.complete && spark.naturalWidth) { const h1 = cam.hold, z = ((S.lock || h1 > .05 ? 240+(160+260*glow)*h1 : 310))*(.97+.03*Math.sin(time*1.4)), lk = Math.max(h1,S.lock ? .3 : 0);
