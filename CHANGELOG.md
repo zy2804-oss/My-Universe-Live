@@ -4,7 +4,18 @@ Newest first. Each entry says what changed and why.
 
 ## Version 2, 15 December 2026
 
-### Latest changes
+### The home page, redrawn
+
+The last home page looked like a property map: white pins with labels, routes over a globe, two large totals, and a bar of controls.
+
+- **The lines answer the pointer again.** The first version had curves that bent away from the cursor; they were lost in the rebuild. They are back, and now swing like strings. Touching one shows why the two works are linked, so the legend is gone.
+- **Pins became nebulae.** Each star has its own shape, takes its colour from its cover, and grows as more is written about it.
+- **A memory looks different from a fact.** A fact is one thin line. A memory is several threads with a light moving along them.
+- The dust now gathers round the stars and along the links, instead of filling a globe. Lines pass through the sphere instead of over its surface.
+- The two large totals are small again, names are quieter, the zoom bar is gone (scroll to zoom), and Recenter shows only after the sky has been moved.
+- On a star page, linked stars step out from behind the cover, so every connection can be read.
+
+### The DJ and adding a star
 
 - **The DJ cat leads back.** While a song plays, pressing the cat returns to an empty "What's your mood?". The hint "Back to a new mood" shows when a song starts, then on hover, and stays visible on touch screens. Before, there was no clear way to start again, and the text beside the cat blocked part of it from being pressed.
 - A new mood no longer brings back the song that just played.

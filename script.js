@@ -22,12 +22,13 @@ PAGES.home = {
 <nav class="sr" aria-label="All stars">${Store.ids().map(id => `<a href="#near-${id}">${esc(T(id))}</a>`).join('')}</nav>
 <footer class="foot"><p class="counts"><span><b data-n></b><i data-nw style="font-style:normal"></i></span><span><b data-l></b><i data-lw style="font-style:normal"></i></span></p>
 <div class="cats on">${CATS.map(c => `<button data-cat="${c}" aria-pressed="false">${c}</button>`).join('')}</div>
-<div class="tools on"><span class="key"><svg aria-hidden="true" width="28" height="2"><path d="M1 1H27" stroke="#E9EEEC" stroke-opacity=".6"/></svg>Fact</span><span class="key"><svg aria-hidden="true" width="28" height="2"><path d="M1 1H27" stroke="#E9EEEC" stroke-width="2"/></svg>My memory</span><span class="key"><svg aria-hidden="true" width="28" height="2"><path d="M1 1H27" stroke="#E9EEEC" stroke-width="2" stroke-dasharray=".1 6" stroke-linecap="round"/></svg>Suggested</span>
-<input type="range" min="60" max="220" value="100" aria-label="Zoom"><button data-re style="color:var(--t)">Recenter</button><button data-pause style="width:44px;text-align:right;color:var(--t)">Pause</button></div></footer>`,
+<div class="tools on">
+<input type="range" min="60" max="220" value="100" aria-label="Zoom"><button data-re class="away">Recenter</button><button data-pause>Pause</button></div></footer>`,
   mount(p,r) {
     const el = p.el, range = $('input[type=range]',el);
     $$('[data-cat]',el).forEach(b => b.onclick = () => go(cur.view === 'cat' && cur.id === b.dataset.cat.toLowerCase() ? 'home' : 'cat-' + b.dataset.cat.toLowerCase()));
-    range.oninput = () => Sky.zoom(range.value/100); Sky.onzoom = z => range.value = z*100;
+    /* Recenter is only there once the sky has been moved */
+    p.off = setInterval(() => $('[data-re]',el).classList.toggle('away',!Sky.moved()),300); p.leave = () => clearInterval(p.off); range.oninput = () => Sky.zoom(range.value/100); Sky.onzoom = z => range.value = z*100;
     $('[data-re]',el).onclick = () => { range.value = 100; go('home'); Sky.home(); }; $('[data-pause]',el).onclick = e => { Sky.S.paused = !Sky.S.paused; e.currentTarget.textContent = Sky.S.paused ? 'Play' : 'Pause'; };
     $('[data-pause]',el).textContent = Sky.S.paused ? 'Play' : 'Pause'; Sky.setTag($('.tag',el)); p.first = true; this.update(p,r); Move.rise($$('.foot>*',el),introDelay,90);
   },

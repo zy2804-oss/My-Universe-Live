@@ -10,7 +10,7 @@ A personal star map of songs, films, books, people, games and themes. You keep a
 
 ## What it does
 
-- **My universe** A sphere of stars to turn and zoom. Lines show how two things are connected: a fact, my own memory, or a suggestion.
+- **My universe** A sphere of stars to turn and zoom. Each star is a small nebula: its shape is its own, its colour comes from the cover, and it grows as more is written. Lines bend away from the pointer like strings and say why they are there: a fact, my own memory (several threads), or a suggestion (dots).
 - **Star page** One work, its details, and a note. Keywords are read from the note and can be refreshed or edited.
 - **Explore** Three ways out from a star. Each gives its reason: a line from my own note, or a fact such as the same producer, the original song, or a band member's solo work.
 - **Collections** Threads found across several notes, offered as a new star.
